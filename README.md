@@ -148,3 +148,13 @@ For new downloads, restore or create `config.yaml` and add the source list at `c
 - Review generated artifacts before relying on model answers.
 - Keep source documents and model outputs separate from secrets or credentials.
 - Do not commit API keys or private endpoint credentials.
+
+## Ignore
+
+.venv/
+__pycache__/
+*.pyc
+*.pyo
+.env
+*.log
+ollama_models/

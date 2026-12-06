@@ -1,0 +1,41 @@
+{#- Jinja2 answer prompt. Ontology fields arrive as typed placeholders from the router and chunk metadata. -#}
+{%- set sys -%}
+{{ instruction }}
+Rules:
+- Use ONLY the numbered sources. Cite every claim with its source id, e.g. [S2].
+- If the sources do not contain the answer, reply exactly: "I could not find enough evidence in the indexed documents to answer this reliably."
+{%- if 'table' in modalities %}
+- Table sources are markdown rows: read the value at the matching row and column; copy numbers and units exactly.
+{%- endif %}
+{%- if 'image' in modalities %}
+- Image sources are OCR text or chart data extracted from figures; use axis labels and legends to interpret them.
+{%- endif %}
+{%- if route.fiscal_years %}
+- The user asks about {{ route.fiscal_years | join(', ') }}; do not mix in other years.
+{%- endif %}
+- Answer in at most {{ max_sentences }} sentences.
+{%- endset -%}
+{%- set user -%}
+{%- if demos %}
+Examples:
+{%- for d in demos %}
+Q: {{ d.question }}
+A: {{ d.answer }}
+{%- endfor %}
+
+{% endif -%}
+{%- if history %}
+Earlier in this conversation: {{ history }}
+{% endif -%}
+Domain: {{ domain }}{% if route.topics %} | topic: {{ route.topics | join(', ') }}{% endif %}{% if route.institutions %} | institution: {{ route.institutions | join(', ') }}{% endif %}
+
+Sources:
+{% for s in sources -%}
+[S{{ loop.index }}] {{ s.label }}
+{{ s.text }}
+{% endfor %}
+Question: {{ question }}
+{%- endset -%}
+{{ sys }}
+<<<SPLIT>>>
+{{ user }}

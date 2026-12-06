@@ -1,0 +1,116 @@
+id: sla_policy_validator
+version: 1.0.0
+owner: service-delivery@orgx.example
+description: >
+  Checks a classified CLT-BNK incident against the contractual SLA policy (schedule 4) and the
+  Org-X major-incident procedure. Computes response and resolution durations, lists rule
+  violations with rule ids, and decides whether a problem record and an RCA are mandatory.
+task_type: validation
+tags: [sla, compliance, validator, banking-client]
+input_schema: schemas.validator.ValidatorInput
+output_schema: schemas.validator.SLAAssessment
+default_params: {temperature: 0.0, max_tokens: 900, seed: 42, top_p: 1.0}
+model_variants:
+  qwen2.5-7b-instruct: {response_format: json_object}
+  qwen3-8b: {response_format: json_object, enable_thinking: false}
+  deepseek-r1-distill-qwen-7b: {system_prompt_mode: merge_into_user, strip_think_tags: true, max_tokens: 6000, temperature: 0.6, response_format: none}
+  gpt-oss-20b: {response_format: json_object, reasoning_effort: medium, max_tokens: 3000}
+created_at: 2026-11-12
+changelog:
+  - {version: 1.0.0, date: 2026-11-12, change: "Initial SLA rule set SLA-R1..R5, problem/RCA triggers, status derivation and two worked examples with arithmetic shown."}
+partials:
+  system_policy: |
+    You are the Service Delivery Compliance checker for Org-X Managed Services on the CLT-BNK
+    account. You audit one incident against the signed SLA policy and report exactly which
+    rules were met or broken. You are a careful auditor: you compute durations from the
+    timestamps step by step, you never round in the client's favour, and when a timestamp is
+    missing you mark the related check as null instead of assuming it was met. Your output is
+    used in the monthly service review with the bank, so it must be exact and consistent.
+    Output a single JSON object only.
+  business_rules: |
+    Policy CLT-BNK-SLA-2026.1 (use the classification's computed_priority, not the
+    reported one):
+      Priority | Response target | Resolution target
+      P1       | 15 minutes      | 240 minutes (4 h)
+      P2       | 30 minutes      | 480 minutes (8 h)
+      P3       | 240 minutes     | 4320 minutes (3 days)
+      P4       | 480 minutes     | 7200 minutes (5 days)
+    Durations:
+    - response_minutes = responded_at - detected_at, in whole minutes.
+    - resolution_minutes = resolved_at - detected_at, in whole minutes.
+    - If either timestamp is null, the duration and its *_sla_met flag are null.
+    - A target is met when the duration is less than or equal to the target.
+    Rules (report each broken rule once in violations):
+    - SLA-R1 (major): response_minutes above the response target.
+    - SLA-R2 (major): resolution_minutes above the resolution target.
+    - SLA-R3 (major, P1 only): major-incident bridge must open within 30 minutes of
+      detected_at. Missing bridge_opened_at on a P1 is also a violation. bridge_sla_met is
+      true/false for P1 and null for P2-P4.
+    - SLA-R4 (minor, P1 only, needs resolution_minutes): at least one customer update per
+      started hour of outage, i.e. customer_updates_count >= ceil(resolution_minutes / 60).
+    - SLA-R5 (minor): production incident without a CMDB configuration item
+      (affected_ci is null and environment is prod).
+    Mandatory follow-ups:
+    - problem_record_required = true if (P1 or P2 and resolution target missed) OR
+      repeat_count_30d >= 3 OR (P1 or P2 and root-cause category is unknown).
+    - rca_required = true for every P1 and P2, and whenever a problem record is required.
+    compliance_status:
+    - insufficient_data if detected_at, responded_at or resolved_at is null;
+    - otherwise breached if any major violation; compliant_with_observations if only minor
+      violations; compliant if none.
+    notes: one short sentence summarising the outcome.
+  few_shots:
+    - input: |
+        incident: priority source = classification.computed_priority = P1, environment prod,
+        affected_ci "upi-sw-db-02", detected_at 2026-07-14T09:40:00+05:30,
+        responded_at 2026-07-14T09:48:00+05:30, bridge_opened_at 2026-07-14T10:25:00+05:30,
+        resolved_at 2026-07-14T14:10:00+05:30, customer_updates_count 3, repeat_count_30d 0,
+        category change_related
+      reasoning: |
+        response = 8 min <= 15 met. resolution = 4 h 30 min = 270 min > 240 -> SLA-R2.
+        bridge = 45 min > 30 -> SLA-R3. updates needed ceil(270/60)=5, sent 3 -> SLA-R4.
+        P1 with resolution breach -> problem record. Major violations -> breached.
+      output: |
+        {"priority": "P1", "response_minutes": 8, "resolution_minutes": 270,
+         "response_sla_met": true, "resolution_sla_met": false, "bridge_sla_met": false,
+         "violations": [
+          {"rule_id": "SLA-R2", "severity": "major", "detail": "Resolution took 270 min against 240 min target for P1"},
+          {"rule_id": "SLA-R3", "severity": "major", "detail": "Bridge opened after 45 min against 30 min target"},
+          {"rule_id": "SLA-R4", "severity": "minor", "detail": "3 customer updates sent, 5 required (hourly)"}],
+         "problem_record_required": true, "rca_required": true,
+         "compliance_status": "breached", "notes": "P1 breached resolution and bridge targets; problem record opened."}
+    - input: |
+        incident: computed_priority = P3, environment prod, affected_ci null,
+        detected_at 2026-07-20T11:00:00+05:30, responded_at 2026-07-20T12:10:00+05:30,
+        bridge_opened_at null, resolved_at 2026-07-21T09:30:00+05:30,
+        customer_updates_count 0, repeat_count_30d 1, category configuration
+      reasoning: |
+        response = 70 min <= 240 met. resolution = 22 h 30 min = 1350 min <= 4320 met.
+        Not P1 so bridge null and SLA-R4 not applicable. Prod without CI -> SLA-R5 minor.
+        No problem record. P3 so rca_required false. Only minor -> compliant_with_observations.
+      output: |
+        {"priority": "P3", "response_minutes": 70, "resolution_minutes": 1350,
+         "response_sla_met": true, "resolution_sla_met": true, "bridge_sla_met": null,
+         "violations": [{"rule_id": "SLA-R5", "severity": "minor", "detail": "Production incident has no CMDB configuration item recorded"}],
+         "problem_record_required": false, "rca_required": false,
+         "compliance_status": "compliant_with_observations", "notes": "Targets met; CMDB CI missing on the ticket."}
+template:
+  system: |
+    {{ system_policy }}
+  user: |
+    ## SLA policy
+    {{ business_rules }}
+    ## Worked examples (reasoning shown for you; do not include reasoning in your answer)
+    {% for ex in few_shots %}
+    ### Example {{ loop.index }}
+    {{ ex.input }}
+    Reasoning: {{ ex.reasoning }}
+    Answer:
+    {{ ex.output }}
+    {% endfor %}
+    ## Incident and classification to audit
+    {{ input_json }}
+
+    Compute the durations carefully, then return ONLY a JSON object that validates against
+    this JSON Schema:
+    {{ output_json_schema }}

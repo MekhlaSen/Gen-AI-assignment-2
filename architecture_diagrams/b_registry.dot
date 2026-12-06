@@ -1,0 +1,41 @@
+digraph REG {
+  graph [rankdir=LR, fontname="Helvetica", nodesep=0.35, ranksep=0.6, pad=0.3, label="Part B - Prompt registry architecture and evaluation harness", labelloc=t, fontsize=17];
+  node [shape=box, style="rounded,filled", fontname="Helvetica", fontsize=10.5, color="#5b6b7f", fillcolor="white", margin="0.14,0.07"];
+  edge [color="#5b6b7f", fontname="Helvetica", fontsize=9, arrowsize=0.7];
+  subgraph cluster_store { label="registry/prompts/  (file-backed, Git-versioned)"; style="rounded,filled"; fillcolor="#eef4fb"; color="#9db4d3";
+    y1 [label="incident_extractor@1.0.0.yaml", shape=note];
+    y2 [label="rootcause_classifier@1.0.0.yaml", shape=note];
+    y3 [label="rootcause_classifier@1.1.0.yaml", shape=note];
+    y4 [label="sla_policy_validator@1.0.0.yaml", shape=note];
+    y5 [label="rca_report_generator@1.0.0.yaml", shape=note];
+  }
+  entry [shape=plaintext, label=<<TABLE BORDER="1" CELLBORDER="0" CELLSPACING="0" CELLPADDING="3" COLOR="#5b6b7f" BGCOLOR="white">
+    <TR><TD BGCOLOR="#fff4d6"><B>Registry entry (YAML)</B></TD></TR>
+    <TR><TD ALIGN="LEFT">id, version (semver), owner, description</TD></TR>
+    <TR><TD ALIGN="LEFT">task_type, tags, created_at, changelog[]</TD></TR>
+    <TR><TD ALIGN="LEFT">input_schema / output_schema (dotted path)</TD></TR>
+    <TR><TD ALIGN="LEFT">default_params {temperature, max_tokens, seed}</TD></TR>
+    <TR><TD ALIGN="LEFT">model_variants {qwen2.5 | qwen3 | r1-distill | gpt-oss}</TD></TR>
+    <TR><TD ALIGN="LEFT">partials: system_policy | business_rules | few_shots</TD></TR>
+    <TR><TD ALIGN="LEFT">template {system, user} (Jinja2, StrictUndefined)</TD></TR></TABLE>>];
+  api [label="PromptRegistry (registry.py)\nlist() | versions() | latest()\nget(id, version, model)\nrender(id, inputs, version, model)\ndiff(id, v1, v2) | static_text()", fillcolor="#dbe8f7"];
+  sch [label="schemas/*.py  Pydantic v2\nEnums/Literals, nested models,\nField constraints, regex,\nmodel_validators = business rules", fillcolor="#fde2e2"];
+  res [label="Variant resolution\ndefault_params <- model_variants[model]\nmerge system->user (R1) | /no_think (Qwen3)\njson_object | json_schema | reasoning_effort", fillcolor="#efe6fa"];
+  cfg [label="models/config.yaml\nendpoint, quantisation,\nhardware, licence, cost/GPU-h"];
+  cli [label="OpenAI-compatible client\nOllama / vLLM on Colab GPU", fillcolor="#dbe8f7"];
+  m1 [label="Qwen2.5-7B-Instruct\n(Apache-2.0)", shape=cylinder, fillcolor="#f2f2f2"];
+  m2 [label="DeepSeek-R1-Distill-Qwen-7B\n(MIT)", shape=cylinder, fillcolor="#f2f2f2"];
+  m3 [label="gpt-oss-20b\n(Apache-2.0)", shape=cylinder, fillcolor="#f2f2f2"];
+  gold [label="data/golden_set.jsonl\n22 cases (9 edge/adversarial)\nstage inputs + expected outputs", shape=note, fillcolor="#f7f2ea"];
+  ev [label="eval/evaluate.py (one command)\nrunner: 1st pass -> repair -> re-prompt\nmetrics.py: field acc | macro-F1 |\nrule violations | ROUGE-L + rubric", fillcolor="#d5f0dc"];
+  outp [label="eval/results/<model>/<run>/\nper_case.jsonl/.csv, summary.csv\nleaderboard.csv -> compare.py\n(tables, version diff, selection, gates)", shape=note, fillcolor="#f7f2ea"];
+  {y1 y2 y3 y4 y5} -> api;
+  entry -> y3 [style=dotted, arrowhead=none];
+  api -> sch [label=" resolve + validate inputs"];
+  api -> res;
+  gold -> ev; ev -> api [label=" render"]; res -> cli; cfg -> cli;
+  cli -> {m1 m2 m3};
+  cli -> ev [label=" raw output", style=dashed];
+  ev -> sch [label=" validate outputs", style=dashed];
+  ev -> outp;
+}

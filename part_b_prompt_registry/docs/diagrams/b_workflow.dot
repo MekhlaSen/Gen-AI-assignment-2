@@ -1,0 +1,22 @@
+digraph WF {
+  graph [rankdir=LR, fontname="Helvetica", nodesep=0.4, ranksep=0.55, pad=0.3, label="Part B - Prompt workflow: IT incident ticket -> client RCA (Org-X / CLT-BNK)", labelloc=t, fontsize=17];
+  node [shape=box, style="rounded,filled", fontname="Helvetica", fontsize=10.5, color="#5b6b7f", fillcolor="white", margin="0.15,0.08"];
+  edge [color="#5b6b7f", fontname="Helvetica", fontsize=9, arrowsize=0.7];
+  t   [label="Raw ITSM ticket\n(description, work notes,\nchat, alerts) - masked", shape=note, fillcolor="#f2f2f2"];
+  p1  [label="P1  incident_extractor  v1.0.0\nextraction | 2,096 tok\nExtractorInput -> IncidentRecord\nrules BR-E1..E3\n(injection + out-of-scope flags)", fillcolor="#dbe8f7"];
+  p2  [label="P2  rootcause_classifier  v1.0.0 / v1.1.0\nclassification | 2,142 tok\nClassifierInput -> RootCauseClassification\nrules BR-C1..C5 (priority matrix,\nP1 needs escalation team)", fillcolor="#fff4d6"];
+  p3  [label="P3  sla_policy_validator  v1.0.0\nvalidation | 1,614 tok\nValidatorInput -> SLAAssessment\nrules SLA-R1..R5, BR-V1..V4", fillcolor="#fde2e2"];
+  p4  [label="P4  rca_report_generator  v1.0.0\ngeneration | 1,952 tok\nRCAInput -> RCAReport\nrules BR-R1..R4 (5-whys, P1 preventive\naction <= 30 d, no PII)", fillcolor="#d5f0dc"];
+  out [label="Client RCA report\n(JSON -> template)", shape=note, fillcolor="#f2f2f2"];
+  stop[label="Stop: service request /\nnot an incident", shape=oval, fillcolor="#f7f7f7"];
+  eng [label="Deterministic SLA engine\n(rules/sla_engine.py)\nground truth + prod cross-check", shape=component, fillcolor="#f7f2ea"];
+  t -> p1 [label=" ticket_text"];
+  p1 -> p2 [label=" IncidentRecord"];
+  p1 -> stop [label=" is_incident=false", style=dashed];
+  p2 -> p3 [label=" + classification"];
+  p3 -> p4 [label=" + SLA assessment"];
+  p4 -> out;
+  p1 -> p3 [style=dotted, label="incident", constraint=false];
+  eng -> p3 [style=dashed, dir=both, label=" compare"];
+  val [label="Every hop: Pydantic v2 validation\n1st pass -> JSON repair -> re-prompt -> fail (logged separately)", shape=plaintext, fontcolor="#c0392b"];
+}

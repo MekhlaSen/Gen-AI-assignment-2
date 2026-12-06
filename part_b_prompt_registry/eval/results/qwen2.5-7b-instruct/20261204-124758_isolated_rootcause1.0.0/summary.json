@@ -1,0 +1,42 @@
+{
+  "meta": {
+    "model": "qwen2.5-7b-instruct",
+    "model_name": "qwen2.5:7b-instruct",
+    "provider": "ollama",
+    "quantisation": "Q4_K_M (GGUF)",
+    "hardware": "Google Colab, NVIDIA T4 16 GB (update if you use L4/A100)",
+    "mode": "isolated",
+    "versions": {
+      "rootcause_classifier": "1.0.0"
+    },
+    "seed": 42,
+    "n_cases": 22,
+    "wall_clock_s": 197.7,
+    "skipped_upstream": 0
+  },
+  "summary": [
+    {
+      "prompt_id": "rootcause_classifier",
+      "version": "1.0.0",
+      "model": "qwen2.5-7b-instruct",
+      "n_cases": 21,
+      "schema_valid_first_pass": 0.5714,
+      "schema_valid_after_repair": 1.0,
+      "repaired_json": 0,
+      "repaired_reprompt": 9,
+      "think_leak": 0,
+      "refusals": 0,
+      "latency_p50_s": 7.29,
+      "latency_p95_s": 14.24,
+      "avg_input_tokens": 3131,
+      "avg_output_tokens": 254,
+      "est_cost_usd_total": 0.0192,
+      "accuracy": 0.9524,
+      "macro_f1": 0.8857,
+      "priority_accuracy": 1.0,
+      "escalation_accuracy": 0.6667,
+      "primary_metric": "macro_f1",
+      "primary_value": 0.8857
+    }
+  ]
+}

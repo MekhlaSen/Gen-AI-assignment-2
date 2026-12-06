@@ -1,0 +1,49 @@
+# Metadata ontology for the Banking & Finance corpus.
+# Used (1) at ingestion to tag every chunk (rule-based, zero LLM tokens) and (2) at query time to
+# route/filter retrieval and to fill the Jinja2 prompt placeholders.
+version: 1.0
+dimensions:
+  doc_type:
+    description: Kind of source document (from manifest, else filename/first-page keywords)
+    values:
+      annual_report: [annual report, integrated report, directors' report, chairman's message]
+      financial_results: [quarterly results, financial results, earnings, q1 fy, q2 fy, q3 fy, q4 fy, analyst presentation, investor presentation]
+      regulatory_circular: [circular, master direction, notification, rbi/, dor., dbr., guidelines issued, regulation]
+      monetary_policy: [monetary policy, mpc, policy repo rate, monetary policy statement]
+      financial_stability: [financial stability report, systemic risk, stress test]
+      risk_disclosure: [pillar 3, basel iii disclosures, risk management disclosures]
+      research_report: [research, bulletin, working paper, outlook, survey]
+      product_brochure: [brochure, features and benefits, eligibility, terms and conditions, interest rate card]
+      policy_document: [policy, code of conduct, fair practices code, grievance redressal]
+  topic:
+    description: Subject of a chunk (multi-label; strongest label kept as primary)
+    values:
+      capital_adequacy: [capital adequacy, crar, cet1, tier 1, tier i, tier 2, risk weighted assets, rwa, basel, leverage ratio]
+      asset_quality: [npa, gnpa, nnpa, non-performing, provision coverage, pcr, slippage, stressed assets, write-off, restructured]
+      credit_risk: [credit risk, credit growth, advances, loan book, exposure, probability of default, ecl, expected credit loss]
+      liquidity: [liquidity coverage ratio, lcr, nsfr, casa, deposits, liquidity, funding, crr, slr]
+      profitability: [net interest income, nii, net interest margin, nim, roa, roe, return on assets, operating profit, net profit, cost to income, pat]
+      digital_banking: [digital, mobile banking, internet banking, upi, fintech, api, cloud, cyber]
+      payments: [payment, upi, imps, neft, rtgs, card, pos, atm, wallet, settlement]
+      kyc_aml: [kyc, aml, anti-money laundering, cft, customer due diligence, beneficial owner, suspicious transaction]
+      monetary_policy: [repo rate, reverse repo, inflation, cpi, policy rate, mpc, liquidity adjustment facility]
+      esg: [esg, sustainability, climate, green, emission, csr, social responsibility]
+      governance: [board, governance, audit committee, remuneration, independent director]
+      treasury_markets: [treasury, bond, yield, g-sec, forex, investment portfolio, mark to market, htm, afs]
+  modality:
+    description: Element type produced by the parser
+    values: {text: [], table: [], image: []}
+  sensitivity:
+    description: All corpus documents are public; field kept for policy routing
+    values: {public: [], internal: [], confidential: []}
+
+query_intent:
+  table: [how much, how many, what was the, what is the, ratio, percentage, "%", amount, value, crore, lakh, billion, million, compare, comparison, growth, increase, decrease, table, figure for, total, rate in, as of, as on, yoy, qoq]
+  image: [chart, graph, diagram, figure, illustrated, shown, depicted, picture, flow, trend, visual, infographic, plot, map]
+
+fiscal_year_patterns:
+  - 'FY\s?(\d{2,4})'
+  - '(20\d{2})\s?[-/–]\s?(\d{2,4})'
+  - '\b(20\d{2})\b'
+
+# Institutions are loaded from corpus/manifest.csv (institution column, aliases separated by ';')

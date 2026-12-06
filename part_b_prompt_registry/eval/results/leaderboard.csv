@@ -1,0 +1,16 @@
+run_tag,model,mode,prompt_id,version,n_cases,schema_valid_first_pass,schema_valid_after_repair,primary_metric,primary_value,latency_p50_s,latency_p95_s,avg_input_tokens,avg_output_tokens,est_cost_usd_total
+20261204-122006_isolated_incident1.0.0_rootcause1.1.0_sla1.0.0_rca1.0.0,qwen2.5-7b-instruct,isolated,incident_extractor,1.0.0,22,0.9091,0.9091,field_accuracy,0.8068,18.49,37.17,3443,547,0.0641
+20261204-122006_isolated_incident1.0.0_rootcause1.1.0_sla1.0.0_rca1.0.0,qwen2.5-7b-instruct,isolated,rootcause_classifier,1.1.0,21,0.7619,1.0,macro_f1,0.919,8.06,14.25,3619,250,0.0192
+20261204-122006_isolated_incident1.0.0_rootcause1.1.0_sla1.0.0_rca1.0.0,qwen2.5-7b-instruct,isolated,sla_policy_validator,1.0.0,21,0.5238,0.8571,flag_accuracy,0.6429,7.43,11.19,3884,182,0.0147
+20261204-122006_isolated_incident1.0.0_rootcause1.1.0_sla1.0.0_rca1.0.0,qwen2.5-7b-instruct,isolated,rca_report_generator,1.0.0,20,1.0,1.0,rubric_score,0.925,32.98,39.19,3352,936,0.0642
+20261204-124758_isolated_rootcause1.0.0,qwen2.5-7b-instruct,isolated,rootcause_classifier,1.0.0,21,0.5714,1.0,macro_f1,0.8857,7.29,14.24,3131,254,0.0192
+20261204-130019_isolated_incident1.0.0_rootcause1.1.0_sla1.0.0_rca1.0.0,qwen2.5-7b-instruct,isolated,incident_extractor,1.0.0,22,0.9091,0.9091,field_accuracy,0.8068,22.78,46.01,3443,547,0.0746
+20261204-130019_isolated_incident1.0.0_rootcause1.1.0_sla1.0.0_rca1.0.0,qwen2.5-7b-instruct,isolated,rootcause_classifier,1.1.0,21,0.7619,1.0,macro_f1,0.919,9.82,17.75,3619,250,0.0235
+20261204-130019_isolated_incident1.0.0_rootcause1.1.0_sla1.0.0_rca1.0.0,qwen2.5-7b-instruct,isolated,sla_policy_validator,1.0.0,21,0.5238,0.8571,flag_accuracy,0.6429,9.09,13.44,3884,182,0.0178
+20261204-130019_isolated_incident1.0.0_rootcause1.1.0_sla1.0.0_rca1.0.0,qwen2.5-7b-instruct,isolated,rca_report_generator,1.0.0,20,1.0,1.0,rubric_score,0.925,39.98,47.35,3352,936,0.0784
+20261204-133341_isolated_rootcause1.0.0,qwen2.5-7b-instruct,isolated,rootcause_classifier,1.0.0,21,0.5714,1.0,macro_f1,0.8857,8.71,17.14,3131,254,0.0234
+20261205-042840_isolated_incident1.0.0_rootcause1.1.0_sla1.0.0_rca1.0.0,qwen2.5-7b-instruct,isolated,incident_extractor,1.0.0,22,0.9091,0.9091,field_accuracy,0.8068,66.93,119.75,3443,547,0.1473
+20261205-042840_isolated_incident1.0.0_rootcause1.1.0_sla1.0.0_rca1.0.0,qwen2.5-7b-instruct,isolated,rootcause_classifier,1.1.0,21,0.8095,1.0,macro_f1,0.919,64.49,146.14,3475,244,0.1463
+20261205-042840_isolated_incident1.0.0_rootcause1.1.0_sla1.0.0_rca1.0.0,qwen2.5-7b-instruct,isolated,sla_policy_validator,1.0.0,21,0.5714,0.9048,flag_accuracy,0.6746,75.37,170.03,3753,179,0.1822
+20261205-042840_isolated_incident1.0.0_rootcause1.1.0_sla1.0.0_rca1.0.0,qwen2.5-7b-instruct,isolated,rca_report_generator,1.0.0,20,1.0,1.0,rubric_score,0.9083,80.19,109.93,3352,923,0.1613
+20261205-045722_isolated_rootcause1.0.0,qwen2.5-7b-instruct,isolated,rootcause_classifier,1.0.0,21,0.5714,1.0,macro_f1,0.8333,33.13,66.89,3130,255,0.0888

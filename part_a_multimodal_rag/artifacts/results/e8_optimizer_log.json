@@ -1,0 +1,84 @@
+{
+  "final_prompt": {
+    "instruction": "You are a banking research assistant. Answer the analyst's question from the provided document sources.",
+    "demos": []
+  },
+  "dev_baseline": 0.1589,
+  "dev_final": 0.1589,
+  "test_baseline": {
+    "quality": 1.0,
+    "correct": 1,
+    "grounded": 1,
+    "avg_input_tokens": 1614,
+    "score": 0.9516
+  },
+  "test_final": {
+    "quality": 1.0,
+    "correct": 1,
+    "grounded": 1,
+    "avg_input_tokens": 1614,
+    "score": 0.9516
+  },
+  "log": [
+    {
+      "iteration": 0,
+      "change": "baseline instruction",
+      "accepted": true,
+      "instruction": "You are a banking research assistant. Answer the analyst's question from the provided document sources.",
+      "demos": [],
+      "quality": 0.2,
+      "correct": 0,
+      "grounded": 0.5,
+      "avg_input_tokens": 1370,
+      "score": 0.1589
+    },
+    {
+      "iteration": 1,
+      "change": "instruction rewritten from 2 dev failures (image, table)",
+      "accepted": false,
+      "instruction": "Answer questions solely from the provided document sources. Ensure accuracy by matching the exact information given. Refuse to answer when sufficient evidence is missing, even if you have knowledge of the subject. Cite the source number when providing an answer.",
+      "demos": [],
+      "quality": 0.2,
+      "correct": 0,
+      "grounded": 0.5,
+      "avg_input_tokens": 1398,
+      "score": 0.158
+    },
+    {
+      "iteration": 2,
+      "change": "instruction rewritten from 2 dev failures (image, table)",
+      "accepted": false,
+      "instruction": "Answer questions based solely on the provided document sources. Ensure accuracy by directly referencing the exact information given. Refuse to answer when sufficient evidence is missing, even if you have additional knowledge. Always cite the source number [S#] when providing an answer.",
+      "demos": [],
+      "quality": 0.2,
+      "correct": 0,
+      "grounded": 0.5,
+      "avg_input_tokens": 1402,
+      "score": 0.1579
+    },
+    {
+      "iteration": 3,
+      "change": "instruction rewritten from 2 dev failures (image, table)",
+      "accepted": false,
+      "instruction": "Answer questions exclusively from the provided document sources. Ensure accuracy by directly referencing the exact information given. Refuse to answer when sufficient evidence is missing, even if you have additional knowledge. Always cite the source number [S#] when providing an answer.",
+      "demos": [],
+      "quality": 0.2,
+      "correct": 0,
+      "grounded": 0.5,
+      "avg_input_tokens": 1402,
+      "score": 0.158
+    },
+    {
+      "iteration": 4,
+      "change": "instruction rewritten from 2 dev failures (image, table)",
+      "accepted": false,
+      "instruction": "Answer questions exclusively from the provided document sources. Ensure accuracy by directly referencing the exact information given. Avoid providing answers based on external knowledge. Refuse to answer when sufficient evidence is missing and cite the source number [S#] when providing an answer.",
+      "demos": [],
+      "quality": 0.2,
+      "correct": 0,
+      "grounded": 0.5,
+      "avg_input_tokens": 1402,
+      "score": 0.158
+    }
+  ]
+}

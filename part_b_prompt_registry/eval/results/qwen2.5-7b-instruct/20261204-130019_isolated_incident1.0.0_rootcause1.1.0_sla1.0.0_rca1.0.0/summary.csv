@@ -1,0 +1,5 @@
+accuracy,avg_input_tokens,avg_output_tokens,escalation_accuracy,est_cost_usd_total,field_accuracy,flag_accuracy,hallucinated_fields,injection_detect_acc,latency_p50_s,latency_p95_s,macro_f1,minutes_exact,model,n_cases,primary_metric,primary_value,priority_accuracy,prompt_id,refusals,repaired_json,repaired_reprompt,rouge_l,rubric_score,rule_violation_count,schema_valid_after_repair,schema_valid_first_pass,status_accuracy,symptom_f1,think_leak,version,violation_f1
+,3443,547,,0.0746,0.8068,,0,0.85,22.78,46.01,,,qwen2.5-7b-instruct,22,field_accuracy,0.8068,,incident_extractor,0,0,0,,,,0.9091,0.9091,,0.55,0,1.0.0,
+0.9048,3619,250,0.7619,0.0235,,,,,9.82,17.75,0.919,,qwen2.5-7b-instruct,21,macro_f1,0.919,1.0,rootcause_classifier,0,0,5,,,,1.0,0.7619,,,0,1.1.0,
+,3884,182,,0.0178,,0.6429,,,9.09,13.44,,0.4722,qwen2.5-7b-instruct,21,flag_accuracy,0.6429,,sla_policy_validator,0,0,7,,,42,0.8571,0.5238,0.4762,,0,1.0.0,0.4167
+,3352,936,,0.0784,,,,,39.98,47.35,,,qwen2.5-7b-instruct,20,rubric_score,0.925,,rca_report_generator,0,0,0,0.3505,0.925,,1.0,1.0,,,0,1.0.0,

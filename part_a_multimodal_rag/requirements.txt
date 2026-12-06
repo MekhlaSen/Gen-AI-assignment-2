@@ -1,0 +1,17 @@
+pymupdf>=1.24
+python-pptx>=1.0
+pytesseract>=0.3.10        # + apt-get install tesseract-ocr
+Pillow>=10
+sentence-transformers>=3.0
+faiss-cpu>=1.8
+rank-bm25>=0.2.2
+openai>=1.40
+Jinja2>=3.1
+PyYAML>=6.0
+numpy>=1.26
+scikit-learn>=1.4
+transformers>=4.44
+huggingface_hub>=0.24
+# optional
+# easyocr                  # alternative OCR engine (GPU)
+# doclayout-yolo           # YOLO layout detection (parsing.layout_detection: yolo)
